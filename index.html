@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>UI Archive · 我的设计资料库</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="assets/lucide.min.js" defer></script>
+  <script src="agent-characters.js" defer></script>
+  <script src="archive-taxonomy.js" defer></script>
+  <script src="agent-core.js" defer></script>
+  <script src="agent-files.js" defer></script>
+  <script src="assets/vendor/marked.umd.js" defer></script>
+  <script src="agent-format.js" defer></script>
+  <script src="catalog-data.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="assets/vendor/jszip.min.js" defer></script>
+  <script src="agent-file-reader.js" defer></script>
+  <script src="agent-ui.js" defer></script>
+</head>
+<body>
+  <div class="header-shell">
+  <header class="topbar" id="site-header">
+    <a class="brand" href="index.html" aria-label="UI Archive 首页">ua<span>.</span></a>
+    <nav class="navigation" aria-label="资料库导航">
+      <button data-view="all" class="active">全部设计</button>
+      <button data-view="own">我的方案</button>
+      <button data-view="reference">灵感参考</button>
+      <button data-view="notes">风格笔记</button>
+    </nav>
+    <div class="search" role="search"><i class="search-static-icon" data-lucide="search"></i><button id="search-toggle" class="icon-button search-toggle" title="搜索设计" aria-label="搜索设计" aria-expanded="false" aria-controls="search"><i data-lucide="search"></i></button><input id="search" type="search" placeholder="搜索作品、风格或标签" aria-label="搜索作品、风格或标签"></div>
+    <button class="icon-button favorites-button" id="favorites" title="我的收藏" aria-label="我的收藏" aria-pressed="false"><i data-lucide="bookmark"></i><span id="favorite-count">0</span></button>
+    <button class="primary add-button" id="add"><i data-lucide="plus"></i><span>收录设计</span></button>
+  </header>
+  </div>
+
+  <main>
+    <div class="filter-region">
+    <section class="filterbar" aria-label="筛选设计">
+      <div class="filter-field"><select id="category" aria-label="分类" hidden><option value="">全部分类</option></select><button class="filter-trigger" data-filter="category" aria-label="分类：全部分类" aria-haspopup="dialog" aria-controls="filter-menu" aria-expanded="false"><span class="filter-label">全部分类</span><i data-lucide="chevron-down"></i></button></div>
+      <div class="filter-field"><select id="style" aria-label="风格" hidden><option value="">全部风格</option><option>简约排版</option><option>沉浸式 3D</option><option>业务工作台</option><option>轻盈清新</option><option>插画趣味</option><option>编辑风格</option></select><button class="filter-trigger" data-filter="style" aria-label="风格：全部风格" aria-haspopup="dialog" aria-controls="filter-menu" aria-expanded="false"><span class="filter-label">全部风格</span><i data-lucide="chevron-down"></i></button></div>
+      <div class="filter-field"><select id="color" aria-label="色彩" hidden><option value="">全部色彩</option><option value="neutral">黑白灰</option><option value="blue">蓝色</option><option value="green">绿色</option><option value="warm">暖色</option><option value="multi">多彩</option></select><button class="filter-trigger" data-filter="color" aria-label="色彩：全部色彩" aria-haspopup="dialog" aria-controls="filter-menu" aria-expanded="false"><span class="filter-label">全部色彩</span><i data-lucide="chevron-down"></i></button></div>
+      <div class="filter-field"><select id="sort" aria-label="排序" hidden><option value="curated">精选顺序</option><option value="recent">最近收录</option><option value="name">名称顺序</option></select><button class="filter-trigger" data-filter="sort" aria-label="排序：精选顺序" aria-haspopup="dialog" aria-controls="filter-menu" aria-expanded="false"><span class="filter-label">精选顺序</span><i data-lucide="chevron-down"></i></button></div>
+      <div class="filter-end"><span id="filter-count" class="filter-count">0</span><button id="reset" class="text-button"><i data-lucide="rotate-ccw"></i>重置筛选</button></div>
+    </section>
+    <div id="filter-menu" class="filter-menu" role="dialog" aria-labelledby="filter-menu-title" hidden>
+      <div class="filter-rail" role="tablist" aria-label="筛选分组" aria-orientation="vertical">
+        <button id="filter-tab-category" role="tab" data-filter-tab="category" aria-controls="filter-pane" aria-selected="true"><i data-lucide="shapes"></i>分类</button>
+        <button id="filter-tab-style" role="tab" data-filter-tab="style" aria-controls="filter-pane" aria-selected="false" tabindex="-1"><i data-lucide="layout-template"></i>风格</button>
+        <button id="filter-tab-color" role="tab" data-filter-tab="color" aria-controls="filter-pane" aria-selected="false" tabindex="-1"><i data-lucide="palette"></i>色彩</button>
+        <button id="filter-tab-sort" role="tab" data-filter-tab="sort" aria-controls="filter-pane" aria-selected="false" tabindex="-1"><i data-lucide="arrow-down-wide-narrow"></i>排序</button>
+      </div>
+      <div id="filter-pane" class="filter-pane" role="tabpanel" aria-labelledby="filter-tab-category">
+        <div class="filter-menu-heading"><h2 id="filter-menu-title">分类</h2><button id="filter-menu-close" class="icon-button" aria-label="关闭筛选面板" title="关闭筛选面板"><i data-lucide="x"></i></button></div>
+        <div id="filter-options" class="filter-options" role="listbox" aria-label="分类"></div>
+      </div>
+    </div>
+    </div>
+
+    <section class="collection" aria-labelledby="page-title">
+      <div class="collection-heading">
+        <div class="heading-left"><p class="eyebrow">PERSONAL DESIGN COLLECTION</p><div class="title-row"><h1 id="page-title">设计资料库</h1><span class="count" id="result-count">41</span></div></div>
+        <div class="heading-right"><span id="context-label">原创方案 / 灵感参考</span><div class="density" role="group" aria-label="展示密度"><button id="comfortable" class="icon-button selected" title="宽松网格" aria-label="宽松网格" aria-pressed="true"><i data-lucide="layout-grid"></i></button><button id="compact" class="icon-button" title="紧凑网格" aria-label="紧凑网格" aria-pressed="false"><i data-lucide="grid-3x3"></i></button></div></div>
+      </div>
+      <nav id="category-navigation" class="category-navigation" aria-label="分类路径" hidden></nav>
+      <div id="active-filters" class="active-filters" hidden></div>
+      <div id="gallery" class="gallery-sections"></div>
+      <div id="notes" class="notes" hidden></div>
+      <div id="empty" class="empty" hidden><i data-lucide="search-x"></i><h2 id="empty-title">没有找到相关设计</h2><button class="outline" id="empty-reset">查看全部设计</button></div>
+      <div class="collection-bottom"><span id="bottom-count">41 个设计，持续收录中</span><span class="tiny-mark">KEEP WHAT INSPIRES YOU.</span></div>
+    </section>
+  </main>
+
+  <footer><div><a class="footer-brand" href="index.html">UI Archive<span>.</span></a><span>我的设计与灵感档案</span></div><div class="footer-actions"><button id="export" class="text-button"><i data-lucide="download"></i>导出资料库</button><button id="import" class="text-button"><i data-lucide="upload"></i>导入备份</button><a href="assets/design.md" download="design.md"><i data-lucide="file-text"></i>design.md</a></div></footer>
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
+  <div id="filter-backdrop" class="filter-backdrop" hidden></div>
+  <div id="scroll-tools" class="scroll-tools" hidden>
+    <button id="back-to-top" class="back-to-top" title="回到顶部" aria-label="回到顶部"><i data-lucide="arrow-up"></i></button>
+  </div>
+
+  <aside class="agent-widget" aria-label="UI 灵感助手">
+    <section id="agent-panel" class="agent-panel" role="dialog" aria-modal="false" aria-labelledby="agent-title" hidden>
+      <header class="agent-header">
+        <img src="assets/agents/bookmark.svg" alt="" class="agent-avatar">
+        <div class="agent-heading"><h2 id="agent-title">小签 · UI 灵感助手</h2><p id="agent-mode">基础检索</p></div>
+        <button id="agent-reset" class="icon-button" title="新对话" aria-label="新对话"><i data-lucide="message-circle-plus"></i></button>
+        <button id="agent-expand" class="icon-button" title="展开阅读" aria-label="展开阅读" aria-pressed="false"><i data-lucide="maximize-2"></i></button>
+        <button id="agent-close" class="icon-button" title="收起对话" aria-label="收起对话"><i data-lucide="x"></i></button>
+      </header>
+      <div id="agent-messages" class="agent-messages" role="log" aria-label="对话记录" aria-live="polite" aria-relevant="additions text"></div>
+      <div id="agent-selection" class="agent-selection" hidden></div>
+      <div id="agent-status" class="agent-status" role="status"></div>
+      <form id="agent-form" class="agent-composer">
+        <div class="agent-input-shell">
+        <div id="agent-attachment" class="agent-attachment" hidden></div>
+        <label class="sr-only" for="agent-input">描述你想找的 UI 风格</label>
+        <textarea id="agent-input" rows="2" maxlength="2000" aria-describedby="agent-status" placeholder="说说你想找的 UI 风格…"></textarea>
+        <div class="agent-composer-footer">
+        <button id="agent-attach" class="icon-button" type="button" title="上传 UI 文件" aria-label="上传 UI 文件"><i data-lucide="paperclip"></i></button>
+        <input id="agent-file" type="file" accept="image/png,image/jpeg,image/webp,.pdf,.docx,.md,.txt,.html,.htm,.css,.js,.json,.csv,.svg" hidden>
+        <span class="agent-composer-mode"><i data-lucide="library"></i><span id="agent-composer-mode">基础检索</span><select id="agent-provider" aria-label="小签模型" title="切换小签模型" hidden></select></span>
+        <button id="agent-send" class="agent-send" type="submit" title="发送" aria-label="发送" disabled><i data-lucide="arrow-up"></i></button>
+        </div>
+        </div>
+      </form>
+    </section>
+    <button id="agent-launcher" class="agent-launcher" title="UI 灵感助手" aria-label="打开 UI 灵感助手" aria-controls="agent-panel" aria-expanded="false">
+      <img src="assets/agents/bookmark.svg" alt="" width="82" height="98">
+      <span class="agent-launcher-icon" aria-hidden="true"><i data-lucide="message-circle"></i></span>
+    </button>
+  </aside>
+
+  <dialog id="detail" class="detail-dialog" aria-labelledby="detail-title"><div class="dialog-top"><span>DESIGN / ARCHIVE</span><button class="icon-button" data-close="detail" aria-label="关闭详情" title="关闭详情"><i data-lucide="x"></i></button></div><div id="detail-content"></div></dialog>
+  <dialog id="editor" class="editor-dialog" aria-labelledby="editor-title">
+    <div class="dialog-top"><h2 id="editor-title">收录设计</h2><button class="icon-button" data-close="editor" aria-label="关闭表单" title="关闭表单"><i data-lucide="x"></i></button></div>
+    <form id="entry-form">
+      <label class="upload-zone" id="upload-zone"><i data-lucide="image-plus"></i><span id="upload-label">选择设计预览图</span><span class="upload-hint">PNG / JPG / WEBP · 最大 8 MB</span><input id="entry-image" type="file" accept="image/png,image/jpeg,image/webp"><img id="upload-preview" alt="待收录设计预览" hidden></label>
+      <label>名称<input id="entry-title" required maxlength="80" placeholder="给这个设计起个名字"></label>
+      <div class="form-row"><label>归属<select id="entry-kind"><option value="own">我的方案</option><option value="reference">灵感参考</option></select></label><label>分类<select id="entry-category"></select></label></div>
+      <div class="form-row"><label>风格<select id="entry-style"><option>简约排版</option><option>沉浸式 3D</option><option>业务工作台</option><option>轻盈清新</option><option>插画趣味</option><option>编辑风格</option></select></label><label>色彩<select id="entry-color"><option value="neutral">黑白灰</option><option value="blue">蓝色</option><option value="green">绿色</option><option value="warm">暖色</option><option value="multi">多彩</option></select></label></div>
+      <label>来源链接<input id="entry-url" type="url" placeholder="https://" maxlength="500"></label>
+      <label>标签<input id="entry-tags" placeholder="排版, 动效, 作品集" maxlength="120"></label>
+      <label>设计笔记<textarea id="entry-note" rows="3" maxlength="4000" placeholder="记录值得学习的设计细节"></textarea></label>
+      <p id="form-error" class="form-error" role="alert"></p>
+      <div class="form-actions"><button type="button" data-close="editor" class="outline">取消</button><button type="submit" class="primary"><i data-lucide="check"></i>保存设计</button></div>
+    </form>
+  </dialog>
+  <dialog id="remove-dialog" class="confirm-dialog" aria-labelledby="remove-title"><h2 id="remove-title">删除这个设计？</h2><p>此操作将移除该设计和它的收藏记录。</p><div class="form-actions"><button class="outline" data-close="remove-dialog">取消</button><button class="primary" id="confirm-remove">删除</button></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
